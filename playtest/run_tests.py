@@ -220,6 +220,21 @@ return "@@RESULT@@" .. __tag .. "|" .. tostring(__ok and __detail or __pass) .. 
             "status": status, "detail": detail, "cost": cost}
 
 
+OVERVIEW_CAMERA = """
+-- 默认镜头脚本在角色瞬移后会把镜头抢回跟随模式，所以每帧在它之后重新锁一次
+local RunService = game:GetService("RunService")
+local view = CFrame.lookAt(Vector3.new(30, 23, -8), Vector3.new(30, 0, 27))
+pcall(function() RunService:UnbindFromRenderStep("PlaytestOverview") end)
+RunService:BindToRenderStep("PlaytestOverview", Enum.RenderPriority.Last.Value + 1, function()
+	local camera = workspace.CurrentCamera
+	camera.CameraType = Enum.CameraType.Scriptable
+	camera.FieldOfView = 60
+	camera.CFrame = view
+end)
+return "camera ok"
+"""
+
+
 def looks_blank(path):
     """画面几乎是纯色（Studio 窗口在后台时 3D 视口不渲染，只拍到白屏和顶栏）。"""
     try:
@@ -348,8 +363,10 @@ def main():
         blank_warned = False
         recording = None
         if args.record:
+            # 录像用固定俯视镜头：一个画面里看到全部金币和门（跟随镜头会把它们挡在画面外）
+            st.luau(OVERVIEW_CAMERA, "Client")
             print("  录像：" + st.text("video_capture", {"is_start": True, "datamodel_type": "Client"})[:120])
-            time.sleep(1)
+            time.sleep(1.5)
         for f in files:
             r = run_case(st, f, prelude)
             if args.record:
