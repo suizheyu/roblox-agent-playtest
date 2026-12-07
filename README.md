@@ -36,7 +36,7 @@ python playtest/run_tests.py
 
 ## 它真能抓 bug 吗
 
-分支 [`demo/broken`](../../tree/demo/broken) 删掉了服务端「同一枚金币只能拿一次」的判断（客户端的本地去重还在，正常玩看不出问题）。同样一条命令，第 3 条用例失败：
+分支 [`demo/broken`](https://github.com/suizheyu/roblox-agent-playtest/tree/demo/broken) 删掉了服务端「同一枚金币只能拿一次」的判断（客户端的本地去重还在，正常玩看不出问题）。同样一条命令，第 3 条用例失败：
 
 ```
   FAIL  03_no_double_collect  连发前分数 1，连发后 4
