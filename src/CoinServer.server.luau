@@ -41,9 +41,8 @@ local function onRequestCollect(player: Player, coinName: unknown)
 	if not coin or not coin:IsA("BasePart") then
 		return
 	end
-	if coin:GetAttribute("Collected") then
-		return -- 同一枚金币只能拿一次
-	end
+	-- 【故意改坏】删掉了「同一枚金币只能拿一次」的判断。
+	-- 客户端有本地去重，正常玩看不出问题；但客户端连发请求就能重复加分。
 
 	local character = player.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart")
