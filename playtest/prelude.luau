@@ -31,9 +31,11 @@ function T.waitUntil(fn: () -> boolean, timeout: number?): boolean
 	return fn()
 end
 
--- 把角色瞬移到 part 旁边（offset 默认在 part 后方 3 格）。只在 Server 里用。
+-- 把角色瞬移到 part 旁边（offset 默认在 part 后方 3 格），面朝 part。只在 Server 里用。
 function T.teleportNear(part: BasePart, offset: Vector3?)
 	local character = T.player().Character
 	assert(character, "角色还没生成")
-	character:PivotTo(CFrame.new(part.Position + (offset or Vector3.new(0, 0, -3))))
+	local pos = part.Position + (offset or Vector3.new(0, 0, -3))
+	local target = Vector3.new(part.Position.X, pos.Y, part.Position.Z)
+	character:PivotTo(CFrame.lookAt(pos, target))
 end

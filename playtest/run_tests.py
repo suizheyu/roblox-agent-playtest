@@ -229,7 +229,7 @@ def looks_blank(path):
     with Image.open(path) as img:
         small = img.convert("L").resize((64, 36))
         lo, hi = small.getextrema()
-        values = list(small.getdata())
+        values = list(small.tobytes())
     mean = sum(values) / len(values)
     spread = sum(abs(v - mean) for v in values) / len(values)
     return hi - lo < 10 or spread < 4
@@ -301,6 +301,8 @@ def main():
     ap.add_argument("--keep-playing", action="store_true")
     ap.add_argument("--allow-nonblank", action="store_true", help="场景里已有别的脚本也照样安装")
     ap.add_argument("--no-shots", action="store_true", help="不截图")
+    ap.add_argument("--record", action="store_true",
+                    help="录下整局（Studio 窗口要在前台），每条用例后停 1 秒方便观看；录像文件路径打印在最后")
     ap.add_argument("cases", nargs="*", help="只跑这些用例（文件名前缀，如 02 03）")
     args = ap.parse_args()
 
@@ -344,8 +346,14 @@ def main():
             files = [f for f in files if any(f.name.startswith(p) for p in args.cases)]
         results = []
         blank_warned = False
+        recording = None
+        if args.record:
+            print("  录像：" + st.text("video_capture", {"is_start": True, "datamodel_type": "Client"})[:120])
+            time.sleep(1)
         for f in files:
             r = run_case(st, f, prelude)
+            if args.record:
+                time.sleep(1)
             if not args.no_shots:
                 r["shot"], r["shot_ok"] = screenshot(st, f.stem)
                 if r["shot"] and not r["shot_ok"] and not blank_warned:
@@ -353,8 +361,12 @@ def main():
                     blank_warned = True
             results.append(r)
             print(f"  {r['status']:5} {r['name']}  {r['detail']}")
+        if args.record:
+            recording = st.text("video_capture", {"is_start": False, "datamodel_type": "Client"})
         logs = console_lines(st)
         print("[4/5] 用例跑完")
+        if recording:
+            print("  录像结果：" + recording[:600])
     finally:
         if started and not args.keep_playing:
             st.call("start_stop_play", {"is_start": False})

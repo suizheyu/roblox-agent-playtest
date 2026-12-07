@@ -75,6 +75,7 @@ return ok, ("分数 %d"):format(T.coins())
 
 - `Server`：读权威状态、移动角色。`Client`：以玩家身份发远程请求，验证服务端会不会被骗。
 - 只跑部分用例：`python playtest/run_tests.py 02 03`。
+- 录下整局：`python playtest/run_tests.py --record`（Studio 窗口要在前台，否则 3D 视口不渲染，录像和截图都是白屏；脚本会检测白屏截图并在报告里标为无效）。
 
 ## 踩过的坑（都已在脚本里处理）
 
